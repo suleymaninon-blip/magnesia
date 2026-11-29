@@ -183,7 +183,7 @@ def render(lang, T_all):
     src = src.replace('<span>TR</span></summary>', f'<span>{lang.upper()}</span></summary>', 1)
     src = src.replace(' aria-current="page">Türkçe', '>Türkçe', 1)
     src = re.sub(r'(hreflang="' + lang + r'" lang="' + lang + r'")>', r'\1 aria-current="page">', src, count=1)
-    return src
+    return with_jsonld(src, lang)
 
 def hreflang_block():
     lines = []
@@ -199,8 +199,41 @@ def ensure_hreflang():
                       '<link rel="canonical" href="https://magnesia.com.tr/">\n' + hreflang_block(), 1)
     SRC.write_text(src, encoding="utf-8")
 
+DESC_RE = re.compile(r'<meta name="description" content="([^"]*)">')
+OGT_RE = re.compile(r'<meta property="og:title" content="([^"]*)">')
+LD_RE = re.compile(r'<script type="application/ld\+json">.*?</script>\n', re.S)
+
+def unesc(v):
+    return v.replace("&quot;", '"').replace("&lt;", "<").replace("&#x27;", "'").replace("&amp;", "&")
+
+def jsonld(src, lang):
+    """Sayfanın başlık ve açıklamasından TouristAttraction yapılandırılmış verisi üretir."""
+    url = "https://magnesia.com.tr/" + ("" if lang == "tr" else lang + "/")
+    data = {
+        "@context": "https://schema.org",
+        "@type": ["TouristAttraction", "LandmarksOrHistoricalBuildings"],
+        "name": unesc(OGT_RE.search(src).group(1)),
+        "alternateName": ["Magnesia ad Maeandrum", "Menderes Magnesiası", "Magnesia on the Maeander"],
+        "description": unesc(DESC_RE.search(src).group(1)),
+        "url": url,
+        "inLanguage": lang,
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Magnesia_Stadium.jpg/1280px-Magnesia_Stadium.jpg",
+        "geo": {"@type": "GeoCoordinates", "latitude": 37.853, "longitude": 27.527},
+        "address": {"@type": "PostalAddress", "addressLocality": "Germencik", "addressRegion": "Aydın", "addressCountry": "TR"},
+    }
+    body = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    return '<script type="application/ld+json">\n' + body + '\n</script>\n'
+
+def with_jsonld(src, lang):
+    src = LD_RE.sub("", src)
+    return src.replace("</head>", jsonld(src, lang) + "</head>", 1)
+
+def ensure_jsonld():
+    SRC.write_text(with_jsonld(SRC.read_text(encoding="utf-8"), "tr"), encoding="utf-8")
+
 def build():
     ensure_hreflang()
+    ensure_jsonld()
     ks = keys(soup())
     ids = json.loads((ROOT / "i18n" / "strings.tr.json").read_text(encoding="utf-8"))
     for lang in LANGS:
