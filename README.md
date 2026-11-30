@@ -16,6 +16,10 @@ Türkçe sayfa (`index.html`) asıl kaynaktır. Diğer diller (`/en/`, `/de/`, `
 
 Akademik yayın başlıkları özgün dilinde bırakılır (`i18n/keep.json`). Dil sayfaları elle düzenlenmemelidir; bir sonraki derlemede üzerine yazılır.
 
+## Alt sayfalar
+
+`nasil-gidilir/index.html` (ulaşım rehberi) de ana sayfa gibi Türkçe kaynaktır; çevirileri `i18n/nasil-gidilir/` klasöründedir. Bu sayfa için metin çıkarmak: `python3 i18n/build.py extract nasil-gidilir/`. `build` komutu tüm sayfaları derler. Yeni bir alt sayfa eklemek için `i18n/build.py` içindeki `PAGES` sözlüğüne ekleyin.
+
 ## Arama motorları
 
 - `robots.txt` ve `sitemap.xml` (9 dil, hreflang eşlemeli) kök dizindedir. Yeni bir dil ya da sayfa eklenirse `sitemap.xml` güncellenmelidir.

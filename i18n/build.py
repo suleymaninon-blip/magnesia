@@ -8,7 +8,15 @@ import json, re, sys, pathlib
 from bs4 import BeautifulSoup, NavigableString, Comment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Derlenen sayfalar: sitedeki yol -> çevirilerin tutulduğu klasör
+PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir"}
+PAGE = ""
 SRC = ROOT / "index.html"
+I18N = ROOT / "i18n"
+
+def set_page(page):
+    global PAGE, SRC, I18N
+    PAGE, SRC, I18N = page, ROOT / page / "index.html", PAGES[page]
 LANGS = [l for l in ["en", "de", "fr", "it", "es", "ru", "zh", "ja"] if (pathlib.Path(__file__).resolve().parent / f"{l}.json").exists()]
 ALL = ["tr"] + LANGS
 SKIP = {"script", "style", "svg", "noscript"}
@@ -135,7 +143,7 @@ def extract():
     need.append("{} fotoğrafını büyüt")
     need = list(dict.fromkeys(need))
     data = {str(i): k for i, k in enumerate(need)}
-    (ROOT / "i18n" / "strings.tr.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    (I18N / "strings.tr.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(len(ks), "metin;", len(need), "elle çevrilecek,", sum(len(x) for x in need), "karakter")
 
 def offsets(text):
@@ -176,10 +184,10 @@ def render(lang, T_all):
     edits.sort(key=lambda e: e[0], reverse=True)
     for a, b, new in edits:
         src = src[:a] + new + src[b:]
-    url = f"https://magnesia.com.tr/{lang}/"
+    base, url = "https://magnesia.com.tr/" + PAGE, f"https://magnesia.com.tr/{lang}/{PAGE}"
     src = src.replace('<html lang="tr">', f'<html lang="{lang}">', 1)
-    src = src.replace('<link rel="canonical" href="https://magnesia.com.tr/">', f'<link rel="canonical" href="{url}">', 1)
-    src = src.replace('<meta property="og:url" content="https://magnesia.com.tr/">', f'<meta property="og:url" content="{url}">', 1)
+    src = src.replace(f'<link rel="canonical" href="{base}">', f'<link rel="canonical" href="{url}">', 1)
+    src = src.replace(f'<meta property="og:url" content="{base}">', f'<meta property="og:url" content="{url}">', 1)
     src = src.replace('<span>TR</span></summary>', f'<span>{lang.upper()}</span></summary>', 1)
     src = src.replace(' aria-current="page">Türkçe', '>Türkçe', 1)
     src = re.sub(r'(hreflang="' + lang + r'" lang="' + lang + r'")>', r'\1 aria-current="page">', src, count=1)
@@ -188,15 +196,15 @@ def render(lang, T_all):
 def hreflang_block():
     lines = []
     for l in ALL + ["x-default"]:
-        href = "https://magnesia.com.tr/" + ("" if l in ("tr", "x-default") else l + "/")
+        href = "https://magnesia.com.tr/" + ("" if l in ("tr", "x-default") else l + "/") + PAGE
         lines.append(f'<link rel="alternate" hreflang="{l}" href="{href}">')
     return "\n".join(lines)
 
 def ensure_hreflang():
     src = SRC.read_text(encoding="utf-8")
     src = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]+">\n)+', "", src)
-    src = src.replace('<link rel="canonical" href="https://magnesia.com.tr/">',
-                      '<link rel="canonical" href="https://magnesia.com.tr/">\n' + hreflang_block(), 1)
+    canon = f'<link rel="canonical" href="https://magnesia.com.tr/{PAGE}">'
+    src = src.replace(canon, canon + "\n" + hreflang_block(), 1)
     SRC.write_text(src, encoding="utf-8")
 
 DESC_RE = re.compile(r'<meta name="description" content="([^"]*)">')
@@ -208,7 +216,7 @@ def unesc(v):
 
 def jsonld(src, lang):
     """Sayfanın başlık ve açıklamasından TouristAttraction yapılandırılmış verisi üretir."""
-    url = "https://magnesia.com.tr/" + ("" if lang == "tr" else lang + "/")
+    url = "https://magnesia.com.tr/" + ("" if lang == "tr" else lang + "/") + PAGE
     data = {
         "@context": "https://schema.org",
         "@type": ["TouristAttraction", "LandmarksOrHistoricalBuildings"],
@@ -221,6 +229,11 @@ def jsonld(src, lang):
         "geo": {"@type": "GeoCoordinates", "latitude": 37.853, "longitude": 27.527},
         "address": {"@type": "PostalAddress", "addressLocality": "Germencik", "addressRegion": "Aydın", "addressCountry": "TR"},
     }
+    if PAGE:  # alt sayfa: kentin kendisi değil, kenti anlatan bir sayfa
+        place = {k: data[k] for k in ("@type", "alternateName", "geo", "address")}
+        place["name"] = "Magnesia"
+        data = {"@context": data["@context"], "@type": "WebPage", "name": data["name"],
+                "description": data["description"], "url": url, "inLanguage": lang, "about": place}
     body = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
     return '<script type="application/ld+json">\n' + body + '\n</script>\n'
 
@@ -232,12 +245,17 @@ def ensure_jsonld():
     SRC.write_text(with_jsonld(SRC.read_text(encoding="utf-8"), "tr"), encoding="utf-8")
 
 def build():
+    for page in PAGES:
+        set_page(page)
+        build_page()
+
+def build_page():
     ensure_hreflang()
     ensure_jsonld()
     ks = keys(soup())
-    ids = json.loads((ROOT / "i18n" / "strings.tr.json").read_text(encoding="utf-8"))
+    ids = json.loads((I18N / "strings.tr.json").read_text(encoding="utf-8"))
     for lang in LANGS:
-        raw = json.loads((ROOT / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        raw = json.loads((I18N / f"{lang}.json").read_text(encoding="utf-8"))
         if isinstance(raw, list):  # sıralı liste: strings.tr.json ile aynı sırada
             if len(raw) != len(ids):
                 sys.exit(f"{lang}: {len(raw)} çeviri var, {len(ids)} bekleniyordu")
@@ -250,10 +268,15 @@ def build():
         missing = [k for k in ks if k not in tr]
         if missing:
             sys.exit(f"{lang}: {len(missing)} eksik çeviri, ilki: {missing[0][:80]}")
-        out = ROOT / lang / "index.html"
-        out.parent.mkdir(exist_ok=True)
+        out = ROOT / lang / PAGE / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render(lang, tr), encoding="utf-8")
         print("yazıldı", out.relative_to(ROOT))
 
 if __name__ == "__main__":
-    {"extract": extract, "build": build}[sys.argv[1]]()
+    # extract için sayfa yolu verilebilir: python3 i18n/build.py extract nasil-gidilir/
+    if sys.argv[1] == "extract":
+        set_page(sys.argv[2] if len(sys.argv) > 2 else "")
+        extract()
+    else:
+        build()
