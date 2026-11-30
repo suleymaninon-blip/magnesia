@@ -15,3 +15,8 @@ Türkçe sayfa (`index.html`) asıl kaynaktır. Diğer diller (`/en/`, `/de/`, `
 4. `python3 i18n/build.py build` ile dil sayfalarını yeniden üretin (eksik çeviri varsa betik hangi metin olduğunu söyler).
 
 Akademik yayın başlıkları özgün dilinde bırakılır (`i18n/keep.json`). Dil sayfaları elle düzenlenmemelidir; bir sonraki derlemede üzerine yazılır.
+
+## Arama motorları
+
+- `robots.txt` ve `sitemap.xml` (9 dil, hreflang eşlemeli) kök dizindedir. Yeni bir dil ya da sayfa eklenirse `sitemap.xml` güncellenmelidir.
+- `python3 i18n/build.py build` her dil sayfasına o dilin başlık ve açıklamasından üretilen JSON-LD (`TouristAttraction`) yapılandırılmış verisini ekler.
