@@ -24,3 +24,7 @@ Akademik yayın başlıkları özgün dilinde bırakılır (`i18n/keep.json`). D
 
 - `robots.txt` ve `sitemap.xml` (9 dil, hreflang eşlemeli) kök dizindedir. Yeni bir dil ya da sayfa eklenirse `sitemap.xml` güncellenmelidir.
 - `python3 i18n/build.py build` her dil sayfasına o dilin başlık ve açıklamasından üretilen JSON-LD (`TouristAttraction`) yapılandırılmış verisini ekler.
+
+## Canlandırma
+
+`canlandirma/index.html` içindeki kuşbakışı kent animasyonu (SVG) `python3 i18n/canlandirma/scene.py` ile üretilir; betik `<!--SCENE-->` işaretleri arasını yeniden yazar. Konumlar kazı planlarına göre yaklaşıktır. Sahneyi değiştirdikten sonra `python3 i18n/build.py build` çalıştırın.
