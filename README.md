@@ -18,7 +18,7 @@ Akademik yayın başlıkları özgün dilinde bırakılır (`i18n/keep.json`). D
 
 ## Alt sayfalar
 
-`nasil-gidilir/index.html` (ulaşım rehberi) ve `sss/index.html` (sık sorulan sorular) de ana sayfa gibi Türkçe kaynaktır; çevirileri `i18n/<sayfa>/` klasörlerindedir. Bir sayfa için metin çıkarmak: `python3 i18n/build.py extract sss/`. SSS sayfasındaki `<details class="faq-item">` öğelerinden her dilde FAQPage JSON-LD otomatik üretilir. `build` komutu tüm sayfaları derler. Yeni bir alt sayfa eklemek için `i18n/build.py` içindeki `PAGES` sözlüğüne ekleyin.
+`nasil-gidilir/index.html` (ulaşım rehberi) `sss/index.html` (sık sorulan sorular) ve `yapilar/<yapı>/index.html` (Artemis Tapınağı, stadyum, tiyatro, agora) de ana sayfa gibi Türkçe kaynaktır; çevirileri `i18n/<sayfa>/` klasörlerindedir. Bir sayfa için metin çıkarmak: `python3 i18n/build.py extract sss/`. SSS sayfasındaki `<details class="faq-item">` öğelerinden her dilde FAQPage JSON-LD otomatik üretilir. `build` komutu tüm sayfaları derler. Yeni bir alt sayfa eklemek için `i18n/build.py` içindeki `PAGES` sözlüğüne ekleyin.
 
 ## Arama motorları
 
