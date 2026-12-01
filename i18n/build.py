@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup, NavigableString, Comment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Derlenen sayfalar: sitedeki yol -> çevirilerin tutulduğu klasör
-PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir", "sss/": ROOT / "i18n" / "sss", "yapilar/artemis-tapinagi/": ROOT / "i18n" / "yapilar" / "artemis-tapinagi", "yapilar/stadyum/": ROOT / "i18n" / "yapilar" / "stadyum", "yapilar/tiyatro/": ROOT / "i18n" / "yapilar" / "tiyatro", "yapilar/agora/": ROOT / "i18n" / "yapilar" / "agora"}
+PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir", "sss/": ROOT / "i18n" / "sss", "canlandirma/": ROOT / "i18n" / "canlandirma", "yapilar/artemis-tapinagi/": ROOT / "i18n" / "yapilar" / "artemis-tapinagi", "yapilar/stadyum/": ROOT / "i18n" / "yapilar" / "stadyum", "yapilar/tiyatro/": ROOT / "i18n" / "yapilar" / "tiyatro", "yapilar/agora/": ROOT / "i18n" / "yapilar" / "agora"}
 PAGE = ""
 SRC = ROOT / "index.html"
 I18N = ROOT / "i18n"
