@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup, NavigableString, Comment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Derlenen sayfalar: sitedeki yol -> çevirilerin tutulduğu klasör
-PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir"}
+PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir", "sss/": ROOT / "i18n" / "sss"}
 PAGE = ""
 SRC = ROOT / "index.html"
 I18N = ROOT / "i18n"
@@ -229,7 +229,13 @@ def jsonld(src, lang):
         "geo": {"@type": "GeoCoordinates", "latitude": 37.853, "longitude": 27.527},
         "address": {"@type": "PostalAddress", "addressLocality": "Germencik", "addressRegion": "Aydın", "addressCountry": "TR"},
     }
-    if PAGE:  # alt sayfa: kentin kendisi değil, kenti anlatan bir sayfa
+    faq = re.findall(r'<details class="faq-item"><summary>(.*?)</summary><div class="faq-a">(.*?)</div></details>', src, re.S)
+    if PAGE and faq:  # soru-cevap sayfası
+        plain = lambda h: unesc(re.sub(r"<[^>]+>", "", h)).strip()
+        data = {"@context": data["@context"], "@type": "FAQPage", "name": data["name"], "url": url, "inLanguage": lang,
+                "mainEntity": [{"@type": "Question", "name": plain(q),
+                                "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in faq]}
+    elif PAGE:  # alt sayfa: kentin kendisi değil, kenti anlatan bir sayfa
         place = {k: data[k] for k in ("@type", "alternateName", "geo", "address")}
         place["name"] = "Magnesia"
         data = {"@context": data["@context"], "@type": "WebPage", "name": data["name"],
