@@ -320,6 +320,10 @@ footer a{color:#e7c3a6}
 .legend span.d{font-size:.9rem;color:var(--ink-soft)}
 .legend a{color:var(--terracotta)}
 .legend li.hl{border-color:var(--terracotta)}
+.video-h{margin-top:56px}
+.btn-outline{border:1.5px solid var(--terracotta);color:var(--terracotta)}
+.btn-outline:hover{background:rgba(181,101,58,.08)}
+.film{display:block;width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:var(--radius);background:#e9dcc0;border:1px solid var(--line)}
 </style>
 <script type="application/ld+json">
 {
@@ -435,6 +439,9 @@ footer a{color:#e7c3a6}
       <li data-n="8"><span class="n">8</span><div><b>Léthaios (Gümüşçay)</b><span class="d">La rivière qui longe la cité et dont les alluvions ont peu à peu enseveli les édifices.</span></div></li>
       <li data-n="9"><span class="n">9</span><div><b>Thorax (Gümüşdağ)</b><span class="d">La montagne contre laquelle s’adosse la cité.</span></div></li>
     </ol>
+    <h2 class="video-h">Regarder le film</h2>
+    <p class="note">Un court film de la même reconstitution, en musique. La musique comme l’animation ont été créées par du code.</p>
+    <video class="film" controls playsinline preload="none" poster="/media/magnesia-canlandirma-poster-tr.jpg" src="/media/magnesia-canlandirma-tr.mp4" data-en="/media/magnesia-canlandirma-en.mp4" data-en-poster="/media/magnesia-canlandirma-poster-en.jpg"></video>
     <div class="btns"><a class="btn btn-primary" href="../nasil-gidilir/">Comment se rendre à Magnésie</a><a class="btn btn-outline" href="../sss/">Questions fréquentes</a></div>
   </div>
 </section>
@@ -462,6 +469,8 @@ footer a{color:#e7c3a6}
 <script>
 (function(){
   var header=document.querySelector('.site-header');
+  var film=document.querySelector('video.film');
+  if(film&&document.documentElement.lang!=='tr'){film.poster=film.dataset.enPoster;film.src=film.dataset.en}
   var wrap=document.getElementById('sahne'),scene=wrap.querySelector('.scene');
   var start=function(){scene.classList.remove('play');void scene.getBoundingClientRect();scene.classList.add('play')};
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){start();io.disconnect()}},{threshold:.3});io.observe(wrap)}else{start()}
