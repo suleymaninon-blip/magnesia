@@ -320,6 +320,10 @@ footer a{color:#e7c3a6}
 .legend span.d{font-size:.9rem;color:var(--ink-soft)}
 .legend a{color:var(--terracotta)}
 .legend li.hl{border-color:var(--terracotta)}
+.video-h{margin-top:56px}
+.btn-outline{border:1.5px solid var(--terracotta);color:var(--terracotta)}
+.btn-outline:hover{background:rgba(181,101,58,.08)}
+.film{display:block;width:100%;aspect-ratio:16/9;margin-top:20px;border-radius:var(--radius);background:#e9dcc0;border:1px solid var(--line)}
 </style>
 <script type="application/ld+json">
 {
@@ -435,6 +439,9 @@ footer a{color:#e7c3a6}
       <li data-n="8"><span class="n">8</span><div><b>レタイオス川（ギュミュシュチャイ川）</b><span class="d">町のそばを流れ、その沖積土が建物を少しずつ埋めていった川。</span></div></li>
       <li data-n="9"><span class="n">9</span><div><b>トラクス山（ギュミュシュ山）</b><span class="d">町が寄り添う山。</span></div></li>
     </ol>
+    <h2 class="video-h">映像を見る</h2>
+    <p class="note">同じ復元を音楽付きの短い映像にしました。音楽もアニメーションもコードで作られています。</p>
+    <video class="film" controls playsinline preload="none" poster="/media/magnesia-canlandirma-poster-tr.jpg" src="/media/magnesia-canlandirma-tr.mp4" data-en="/media/magnesia-canlandirma-en.mp4" data-en-poster="/media/magnesia-canlandirma-poster-en.jpg"></video>
     <div class="btns"><a class="btn btn-primary" href="../nasil-gidilir/">マグネシアへの行き方</a><a class="btn btn-outline" href="../sss/">よくある質問</a></div>
   </div>
 </section>
@@ -462,6 +469,8 @@ footer a{color:#e7c3a6}
 <script>
 (function(){
   var header=document.querySelector('.site-header');
+  var film=document.querySelector('video.film');
+  if(film&&document.documentElement.lang!=='tr'){film.poster=film.dataset.enPoster;film.src=film.dataset.en}
   var wrap=document.getElementById('sahne'),scene=wrap.querySelector('.scene');
   var start=function(){scene.classList.remove('play');void scene.getBoundingClientRect();scene.classList.add('play')};
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){start();io.disconnect()}},{threshold:.3});io.observe(wrap)}else{start()}

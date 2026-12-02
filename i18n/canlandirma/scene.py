@@ -52,8 +52,9 @@ HOUSE, PAVE, SAND = "#e6d3b3", "#ddcdb2", "#e8d4a8"
 
 objs = []   # (sıralama anahtarı, gecikme, svg, sınıf)
 
+GRP = [None]   # video için grup etiketi (site sahnesini etkilemez)
 def add(key, delay, svg, cls="o"):
-    objs.append((key, delay, svg, cls))
+    objs.append((key, delay, svg, cls, GRP[0]))
 
 # ---------- Anıtsal yapılar ----------
 def stoa_x(x, y, w, d, delay):     # uzun ekseni x
@@ -64,6 +65,7 @@ def stoa_y(x, y, w, d, delay):
 
 T0 = 3.2   # anıtların başlama zamanı (sn)
 
+GRP[0] = "artemis"
 # 1 Artemis kutsal alanı: avlu üç yanda stoa, batıya açık
 add(70 + 34, T0 - .2, poly([P(68, 34), P(112, 34), P(112, 76), P(68, 76)], PAVE), "o flat")
 stoa_x(70, 34, 42, 2, T0 + .1)            # kuzey
@@ -93,6 +95,7 @@ add(tx + tw + ty + td, T0 + .5, temple)
 add(80 + 51, T0 + .8, box(79.5, 51.5, 3.4, 3.2, .8, MARBLE))                      # sunak
 add(64 + 40, T0 + .9, box(64, 40, 4.5, 3, 1.6, MARBLE) + roof_y(64, 40, 4.5, 3, 1.6, .7, ROOF))  # propylon
 
+GRP[0] = "agora"
 # 2 Agora ve Zeus Sosipolis
 T2 = T0 + 1.4
 add(44 + 37, T2 - .2, poly([P(44, 37), P(64, 37), P(64, 53), P(44, 53)], PAVE), "o flat")
@@ -108,9 +111,11 @@ zeus += "".join(box(zx + i * .85, zy + 1.05, .25, .25, 1.2, "#fbf6ec", .45) for 
 zeus += roof_x(zx - .2, zy - .2, 3.0, 1.7, 1.65, .55, ROOF)
 add(zx + 3 + zy + 1.7, T2 + .45, zeus)
 
+GRP[0] = "basilica"
 # 3 Çarşı bazilikası (kutsal alanın güneybatısı)
 add(64 + 78 / 10 + 56 + 3, T2 + .9, box(64, 56, 7.8, 3, 1.6, MARBLE2) + roof_x(64, 56, 7.8, 3, 1.6, .9, ROOF2))
 
+GRP[0] = "odeon"
 # 4 Odeon (bazilikanın güneyi)
 def cavea(cx, cy, r0, R, rows, face_deg, rise, col, span=200):
     out = ""
@@ -129,10 +134,12 @@ def cavea(cx, cy, r0, R, rows, face_deg, rise, col, span=200):
 od = cavea(67, 62.5, .8, 3.2, 5, 45, .3, MARBLE) + box(65.6, 63.6, 2.8, .7, 1.1, MARBLE2)
 add(67 + 62.5 + 2, T2 + 1.2, od)
 
+GRP[0] = "theatre"
 # 5 Tiyatro (yamaçta)
 th = cavea(27, 6, 1.6, 6.8, 10, 45, .34, MARBLE) + box(23, 10.2, 8, 1.3, 1.8, MARBLE2) + box(23, 10.2, 8, 1.3, .35, ROOF2, 1.8)
 add(27 + 6 + 3, T2 + 1.6, th)
 
+GRP[0] = "stadium"
 # 6 Stadyum (kentin kuzeydoğusunda, yamaç eteği); yarım daire uç güneyde
 sx, sy, L, W = 96, -30, 18.6, 3.6
 st = poly([P(sx, sy), P(sx + W, sy), P(sx + W, sy + L - W / 2), P(sx, sy + L - W / 2)], SAND)
@@ -143,9 +150,11 @@ for i in range(4):          # doğu tribünü (önde)
     st += box(sx + W + (3 - i) * .6, sy, .6, L - W / 2, .45 * (4 - i), MARBLE)
 add(sx + W + sy + L, T2 + 2.0, st)
 
+GRP[0] = "gym"
 # 7 Gymnasion (kuzey)
 add(78 + 6 - 22 + 5, T2 + 2.4, box(78, -22, 7, 5, 1.0, MARBLE2) + roof_x(78, -22, 7, 1.2, 1.0, .5, ROOF) + roof_x(78, -18.2, 7, 1.2, 1.0, .5, ROOF))
 
+GRP[0] = "houses"
 # ---------- Konut dokusu ----------
 rnd = random.Random(7)
 reserved = [(66, 32, 114, 78), (42, 35, 66, 55), (62, 54, 73, 67), (18, 0, 36, 14)]
@@ -165,6 +174,7 @@ for gx in range(2, 128, BLK):
             delay = 1.6 + (x + y) / 240 * 1.4
             add(x + w + y + d, delay, box(x, y, w, d, h, col) + rf(x, y, w, d, h, .7, rnd.choice([ROOF, ROOF2, "#c0703f"])), "o h")
 
+GRP[0] = "trees"
 # ---------- Zeytinlikler ----------
 def tree(x, y, r=1.1):
     bx, by = P(x, y)
@@ -180,6 +190,7 @@ for _ in range(170):
         continue
     add(x + y, .5 + rnd.random() * .8, tree(x, y, rnd.uniform(.8, 1.3)), "o t")
 
+GRP[0] = "walls"
 # ---------- Surlar ----------
 def wall(x1, y1, x2, y2, delay):
     n = max(1, int(math.hypot(x2 - x1, y2 - y1) / 3))
@@ -195,6 +206,7 @@ def wall(x1, y1, x2, y2, delay):
 for seg, dl in (((0, 0, 130, 0), .9), ((130, 0, 130, 110), 1.1), ((0, 110, 130, 110), 1.1), ((0, 0, 0, 110), .9)):
     wall(*seg, dl)
 
+GRP[0] = None
 objs.sort(key=lambda o: o[0])
 
 # ---------- Zemin, nehir, sokaklar, dağ ----------
@@ -234,7 +246,7 @@ for no, x, y, z, href in markers:
          f'<circle cx="{mx:.1f}" cy="{my - 30:.1f}" r="12"/><text x="{mx:.1f}" y="{my - 25.5:.1f}">{no}</text></g>')
     mk += f'<a href="{href}">{g}</a>' if href else g
 
-body = "".join(f'<g class="{cls}" style="--d:{dl:.2f}s">{svg}</g>' for _, dl, svg, cls in objs)
+body = "".join(f'<g class="{cls}" style="--d:{dl:.2f}s">{svg}</g>' for _, dl, svg, cls, _g in objs)
 svg = f'''<svg class="scene" viewBox="0 0 1120 640" role="img" aria-labelledby="scene-title">
 <title id="scene-title">MAGNESIA</title>
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e2c4"/><stop offset="1" stop-color="#f6efe4"/></linearGradient></defs>
