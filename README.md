@@ -2,17 +2,25 @@
 
 Menderes Magnesiası (Magnesia ad Maeandrum) antik kentini tanıtan tek sayfalık statik web sitesi.
 
-- Tüm site tek dosyadır: `index.html` (CSS ve JS içinde gömülü, görseller SVG çizim).
+- Ana sayfa: `index.html`. Stil dosyası `media/site.css` (Tailwind ile derlenmiş), görseller `media/img/`, videolar `videos/`.
 - Herhangi bir statik barındırmaya (GitHub Pages, Cloudflare Pages, Netlify, klasik hosting) doğrudan yüklenebilir.
 
 ## Diller
 
-Türkçe sayfa (`index.html`) asıl kaynaktır. Diğer diller (`/en/`, `/de/`, `/fr/`, `/it/`, `/es/`, `/ru/`, `/zh/`, `/ja/`) ondan üretilir:
+### Ana sayfa
 
-1. Türkçe `index.html` dosyasını düzenleyin.
-2. `python3 i18n/build.py extract` çalıştırın; çevrilecek metinler `i18n/strings.tr.json` dosyasına yazılır.
-3. Yeni/değişen metinlerin çevirilerini `i18n/<dil>.json` dosyalarına aynı sırayla ekleyin.
-4. `python3 i18n/build.py build` ile dil sayfalarını yeniden üretin (eksik çeviri varsa betik hangi metin olduğunu söyler).
+Türkçe `index.html` asıl kaynaktır. Metinler sayfadaki betikte Türkçe (`tr`) ve İngilizce (`en`) olarak durur. Diğer dillerin sayfaları (`/en/`, `/de/`, `/fr/`, `/it/`, `/es/`, `/ru/`, `/zh/`, `/ja/`) ondan üretilir:
+
+1. Türkçe `index.html` dosyasını düzenleyin (yeni metinlerin `en` karşılığını da yazın).
+2. `node i18n/home/extract.js` çalıştırın; İngilizce metinler `i18n/home/strings.en.json` dosyasına yazılır.
+3. Yeni metinlerin çevirilerini `i18n/home/<dil>.json` dosyalarına aynı sırayla ekleyin.
+4. `node i18n/home/build.js` ile dil sayfalarını yeniden üretin.
+
+Her dilin başlık, açıklama ve JSON-LD etiketleri `i18n/home/head/<dil>.html` dosyasındadır. Sayfada yeni Tailwind sınıfları kullanıldıysa `media/site.css` yeniden derlenmelidir (Tailwind 3.4).
+
+### Alt sayfalar (eski düzen)
+
+Alt sayfalar `i18n/build.py` ile derlenir: `python3 i18n/build.py extract <sayfa>/` ve `python3 i18n/build.py build`.
 
 Akademik yayın başlıkları özgün dilinde bırakılır (`i18n/keep.json`). Dil sayfaları elle düzenlenmemelidir; bir sonraki derlemede üzerine yazılır.
 

@@ -111,10 +111,7 @@
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
-        <div class="inline-flex rounded-full bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language switcher">
-          <button id="btn-lang-tr" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold transition-all bg-gold text-obsidian">TR</button>
-          <button id="btn-lang-en" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold transition-all text-stone-200 hover:text-white">EN</button>
-        </div>
+        <label class="relative inline-flex items-center"><span class="sr-only">Dil / Language</span><select id="lang-select" class="appearance-none bg-white/10 border border-white/15 rounded-full pl-3 pr-7 py-1 text-xs font-semibold text-white cursor-pointer hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-gold"><option class="text-obsidian" value="/" lang="tr" selected>Türkçe</option><option class="text-obsidian" value="/en/" lang="en">English</option><option class="text-obsidian" value="/de/" lang="de">Deutsch</option><option class="text-obsidian" value="/fr/" lang="fr">Français</option><option class="text-obsidian" value="/it/" lang="it">Italiano</option><option class="text-obsidian" value="/es/" lang="es">Español</option><option class="text-obsidian" value="/ru/" lang="ru">Русский</option><option class="text-obsidian" value="/zh/" lang="zh">中文</option><option class="text-obsidian" value="/ja/" lang="ja">日本語</option></select><span class="pointer-events-none absolute right-2.5 text-[10px] text-stone-300">▼</span></label>
         <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg text-stone-200 hover:bg-white/10" aria-label="Menüyü aç">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
@@ -576,13 +573,16 @@
 
   <script>
     const state = {
-      lang: 'tr',
+      lang: document.documentElement.lang || 'tr',
       era: 'all',
       cat: 'all',
       plan: 'pseudo',
       route: 1,
       openFaq: 0
     };
+
+    const T = window.__T || {};
+    const tx = str => T[str] || str;
 
     const i18n = {
       tr: {
@@ -888,6 +888,18 @@
       { q: { tr: 'Kazılar hâlâ sürüyor mu?', en: 'Are excavations still ongoing?' }, a: { tr: "Evet. 1840'larda Charles Texier ve 1890'larda Carl Humann'ın çalışmalarının ardından 1984'ten bu yana Ankara Üniversitesi ekiplerince kazılar sürdürülmektedir.", en: 'Yes. Following Charles Texier in the 1840s and Carl Humann in the 1890s, Ankara University teams have been excavating the site since 1984.' } }
     ];
 
+    (function localize(lang) {
+      if (lang === 'tr' || lang === 'en') return;
+      const walk = o => {
+        if (Array.isArray(o)) return o.forEach(walk);
+        if (!o || typeof o !== 'object') return;
+        if (typeof o.tr === 'string' && typeof o.en === 'string') { o[lang] = tx(o.en); return; }
+        Object.values(o).forEach(walk);
+      };
+      [timelineData, monumentsData, sourcesData, faqData].forEach(walk);
+      i18n[lang] = Object.fromEntries(Object.entries(i18n.en).map(([k, v]) => [k, tx(v)]));
+    })(state.lang);
+
     function renderTexts() {
       const dict = i18n[state.lang];
       document.documentElement.lang = state.lang;
@@ -895,12 +907,6 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('btn-lang-tr').className = state.lang === 'tr'
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold transition-all bg-gold text-obsidian'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold transition-all text-stone-200 hover:text-white';
-      document.getElementById('btn-lang-en').className = state.lang === 'en'
-        ? 'px-2.5 py-1 rounded-full text-xs font-semibold transition-all bg-gold text-obsidian'
-        : 'px-2.5 py-1 rounded-full text-xs font-semibold transition-all text-stone-200 hover:text-white';
     }
 
     function renderTimeline() {
@@ -925,7 +931,7 @@
     function renderMonuments() {
       const grid = document.getElementById('monuments-grid');
       const items = state.cat === 'all' ? monumentsData : monumentsData.filter(m => m.cat === state.cat);
-      const readMoreLabel = state.lang === 'tr' ? 'Detayları Gör →' : 'Learn More →';
+      const readMoreLabel = state.lang === 'tr' ? 'Detayları Gör →' : tx('Learn More →');
 
       grid.innerHTML = items.map(m => `
         <article class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col">
@@ -960,7 +966,7 @@
     function openMonumentModal(id) {
       const m = monumentsData.find(x => x.id === id);
       if (!m) return;
-      const closeLabel = state.lang === 'tr' ? 'Kapat' : 'Close';
+      const closeLabel = state.lang === 'tr' ? 'Kapat' : tx('Close');
       document.getElementById('modal-body').innerHTML = `
         <div class="flex items-start justify-between gap-4 mb-4">
           <div>
@@ -972,7 +978,7 @@
         </div>
         ${m.img ? `<img src="${m.img}" alt="${m.title[state.lang]}" class="w-full h-56 object-cover rounded-2xl mb-5" />` : ''}
         <p class="text-slateink leading-relaxed text-base">${m.detail[state.lang]}</p>
-        ${m.page ? `<a href="${state.lang === 'en' ? '/en' : ''}${m.page}" class="inline-block mt-5 text-sm font-semibold text-terracotta hover:underline">${state.lang === 'tr' ? 'Ayrıntılı sayfaya git →' : 'Open the detailed page →'}</a>` : ''}
+        ${m.page ? `<a href="${state.lang === 'tr' ? '' : '/' + state.lang}${m.page}" class="inline-block mt-5 text-sm font-semibold text-terracotta hover:underline">${state.lang === 'tr' ? 'Ayrıntılı sayfaya git →' : tx('Open the detailed page →')}</a>` : ''}
       `;
       document.getElementById('monument-modal').classList.remove('hidden');
       document.getElementById('close-modal-btn').addEventListener('click', () => {
@@ -1001,11 +1007,11 @@
           ? 'Hermogenes iç sütun sırasını kaldırarak aynı dış görkemi daha az mermerle elde etti ve ziyaretçilere frizleri izleyebilecekleri ferah bir galeri bıraktı.'
           : 'Geleneksel dipteros tapınaklarda iç ve dış olmak üzere iki tam sütun halkası bulunur; bu durum maliyeti artırır ve galeriyi daraltır.';
       } else {
-        titleEl.textContent = isPseudo ? 'Temple of Artemis — Pseudodipteros' : 'Classical Double-Row — Dipteros';
-        statEl.textContent = isPseudo ? 'Inner colonnade: Removed (Wide gallery)' : 'Inner colonnade: Present (Narrower aisle)';
+        titleEl.textContent = isPseudo ? tx('Temple of Artemis — Pseudodipteros') : tx('Classical Double-Row — Dipteros');
+        statEl.textContent = isPseudo ? tx('Inner colonnade: Removed (Wide gallery)') : tx('Inner colonnade: Present (Narrower aisle)');
         noteEl.textContent = isPseudo
-          ? 'By omitting the inner colonnade, Hermogenes preserved the monumental 8×15 exterior while opening a spacious ambulatory for viewing the sculpted friezes.'
-          : 'Traditional dipteral temples feature two full rings of columns around the cella, increasing stone volume and narrowing the ambulatory.';
+          ? tx('By omitting the inner colonnade, Hermogenes preserved the monumental 8×15 exterior while opening a spacious ambulatory for viewing the sculpted friezes.')
+          : tx('Traditional dipteral temples feature two full rings of columns around the cella, increasing stone volume and narrowing the ambulatory.');
       }
 
       // Render 15 columns wide x 8 columns deep stylized architectural grid
@@ -1061,11 +1067,11 @@
       if (state.route === 1) {
         box.textContent = state.lang === 'tr'
           ? 'Sabah erken saatte kalabalık başlamadan Efes’i gezin. Öğleden sonra ~30 dakikalık yolculukla Magnesia’ya geçip Artemis Tapınağı ve stadyumu akşamüstü ışığında görün.'
-          : 'Visit Ephesus early in the morning before the crowds arrive. In the afternoon, drive about 30 minutes to Magnesia to see the Temple of Artemis and stadium in late-afternoon light.';
+          : tx('Visit Ephesus early in the morning before the crowds arrive. In the afternoon, drive about 30 minutes to Magnesia to see the Temple of Artemis and stadium in late-afternoon light.');
       } else {
         box.textContent = state.lang === 'tr'
           ? 'Söke merkezli bu rota İonia’nın dört büyük kentini (Priene, Milet, Didyma, Magnesia) birleştirir. Magnesia rotanın kuzey ucundadır; gezinin başına ya da sonuna eklenebilir.'
-          : 'Based around Söke, this route links Priene, Miletus, Didyma and Magnesia. Lying at the northern end, Magnesia fits cleanly at the start or end of your day.';
+          : tx('Based around Söke, this route links Priene, Miletus, Didyma and Magnesia. Lying at the northern end, Magnesia fits cleanly at the start or end of your day.');
       }
     }
 
@@ -1129,8 +1135,7 @@
       initMap();
       lucide.createIcons();
 
-      document.getElementById('btn-lang-tr').addEventListener('click', () => { state.lang = 'tr'; renderAll(); });
-      document.getElementById('btn-lang-en').addEventListener('click', () => { state.lang = 'en'; renderAll(); });
+      document.getElementById('lang-select').addEventListener('change', e => { location.href = e.target.value; });
 
       document.getElementById('mobile-menu-btn').addEventListener('click', () => {
         document.getElementById('mobile-menu').classList.toggle('hidden');

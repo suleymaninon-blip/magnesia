@@ -9,7 +9,8 @@ from bs4 import BeautifulSoup, NavigableString, Comment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Derlenen sayfalar: sitedeki yol -> çevirilerin tutulduğu klasör
-PAGES = {"": ROOT / "i18n", "nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir", "sss/": ROOT / "i18n" / "sss", "canlandirma/": ROOT / "i18n" / "canlandirma", "yapilar/artemis-tapinagi/": ROOT / "i18n" / "yapilar" / "artemis-tapinagi", "yapilar/stadyum/": ROOT / "i18n" / "yapilar" / "stadyum", "yapilar/tiyatro/": ROOT / "i18n" / "yapilar" / "tiyatro", "yapilar/agora/": ROOT / "i18n" / "yapilar" / "agora"}
+# Ana sayfa (index.html) artık i18n/home/build.js ile derlenir.
+PAGES = {"nasil-gidilir/": ROOT / "i18n" / "nasil-gidilir", "sss/": ROOT / "i18n" / "sss", "canlandirma/": ROOT / "i18n" / "canlandirma", "yapilar/artemis-tapinagi/": ROOT / "i18n" / "yapilar" / "artemis-tapinagi", "yapilar/stadyum/": ROOT / "i18n" / "yapilar" / "stadyum", "yapilar/tiyatro/": ROOT / "i18n" / "yapilar" / "tiyatro", "yapilar/agora/": ROOT / "i18n" / "yapilar" / "agora"}
 PAGE = ""
 SRC = ROOT / "index.html"
 I18N = ROOT / "i18n"
@@ -282,7 +283,7 @@ def build_page():
 if __name__ == "__main__":
     # extract için sayfa yolu verilebilir: python3 i18n/build.py extract nasil-gidilir/
     if sys.argv[1] == "extract":
-        set_page(sys.argv[2] if len(sys.argv) > 2 else "")
+        set_page(sys.argv[2])
         extract()
     else:
         build()
